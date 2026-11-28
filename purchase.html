@@ -63,7 +63,7 @@
       display: inline-flex;
       background: rgba(14, 17, 24, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 9999px;
+      border-radius: 12px;
       padding: 4px;
       gap: 4px;
       backdrop-filter: blur(16px);
@@ -73,7 +73,7 @@
       background: transparent;
       color: rgba(255, 255, 255, 0.6);
       border: none;
-      border-radius: 9999px;
+      border-radius: 8px;
       padding: 8px 20px;
       font-size: 13px;
       font-weight: 600;
@@ -382,7 +382,7 @@
       <div class="payment-switcher">
         <div class="payment-switcher-inner">
           <button class="pay-tab active" id="payTabRoblox" onclick="setPaymentMethod('roblox')">Roblox (Robux)</button>
-          <button class="pay-tab" id="payTabWhop" onclick="setPaymentMethod('whop')">Whop (Card / Apple Pay)</button>
+          <button class="pay-tab" id="payTabWhop" onclick="setPaymentMethod('whop')">Card</button>
         </div>
       </div>
 
@@ -459,7 +459,7 @@
 
       <div class="modal-pay-tabs">
         <button class="modal-pay-tab active" id="modalTabRoblox" onclick="setPaymentMethod('roblox')">Roblox (Robux)</button>
-        <button class="modal-pay-tab" id="modalTabWhop" onclick="setPaymentMethod('whop')">Whop (Card / Apple Pay)</button>
+        <button class="modal-pay-tab" id="modalTabWhop" onclick="setPaymentMethod('whop')">Card</button>
       </div>
 
       <!-- Roblox Flow -->
