@@ -51,7 +51,71 @@
     .nav-link svg { width: 18px; height: 18px; }
 
     .purchase { max-width: 760px; margin: 40px auto 80px; padding: 0 20px; width: 100%; }
-    .purchase-title { text-align: center; font-size: clamp(34px, 4.5vw, 44px); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 42px; color: #ffffff; }
+    .purchase-title { text-align: center; font-size: clamp(34px, 4.5vw, 44px); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 20px; color: #ffffff; }
+
+    /* Payment Method Switcher */
+    .payment-switcher {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 36px;
+    }
+    .payment-switcher-inner {
+      display: inline-flex;
+      background: rgba(14, 17, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+      padding: 4px;
+      gap: 4px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .pay-tab {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.6);
+      border: none;
+      border-radius: 9999px;
+      padding: 8px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .pay-tab:hover {
+      color: #ffffff;
+    }
+    .pay-tab.active {
+      background: #ffffff;
+      color: #000000;
+      box-shadow: 0 2px 12px rgba(255, 255, 255, 0.2);
+    }
+    .modal-pay-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 16px 24px 0;
+    }
+    .modal-pay-tab {
+      flex: 1;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+    .modal-pay-tab:hover {
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .modal-pay-tab.active {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+    }
 
     .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
     .plan-card {
@@ -315,6 +379,13 @@
     <div class="purchase">
       <div class="purchase-title">Pick your plan.</div>
 
+      <div class="payment-switcher">
+        <div class="payment-switcher-inner">
+          <button class="pay-tab active" id="payTabRoblox" onclick="setPaymentMethod('roblox')">Roblox (Robux)</button>
+          <button class="pay-tab" id="payTabWhop" onclick="setPaymentMethod('whop')">Whop (Card / Apple Pay)</button>
+        </div>
+      </div>
+
       <div class="plans">
         <!-- 1 Week Plan -->
         <div class="plan-card" onclick="openModal('week')">
@@ -327,10 +398,10 @@
             <img src="plan-custom-white.png" alt="Weekly Plan" draggable="false">
           </div>
 
-          <div class="plan-card-price">
+          <div class="plan-card-price" id="weekPriceHtml">
             <span class="currency-sym">R$</span>1,500 <span class="price-cycle">/ 7 days</span>
           </div>
-          <div class="plan-card-rate">About R$ 214 per day</div>
+          <div class="plan-card-rate" id="weekRateText">About R$ 214 per day</div>
 
           <button class="plan-card-btn plan-card-btn-outline" onclick="event.stopPropagation(); openModal('week')">
             Choose Weekly <span class="btn-arrow">↗</span>
@@ -340,7 +411,7 @@
 
         <!-- 1 Month Plan (Featured) -->
         <div class="plan-card featured" onclick="openModal('month')">
-          <div class="plan-top-badge">Best value, save 33%</div>
+          <div class="plan-top-badge" id="monthBadgeText">Best value, save 33%</div>
 
           <div class="plan-card-header">
             <span class="plan-card-title">Monthly</span>
@@ -351,15 +422,15 @@
             <img src="plan-custom-white.png" alt="Monthly Plan" draggable="false">
           </div>
 
-          <div class="plan-card-price">
+          <div class="plan-card-price" id="monthPriceHtml">
             <span class="currency-sym">R$</span>3,999 <span class="price-cycle">/ 30 days</span>
           </div>
-          <div class="plan-card-rate">About R$ 133 per day</div>
+          <div class="plan-card-rate" id="monthRateText">About R$ 133 per day</div>
 
           <button class="plan-card-btn plan-card-btn-featured" onclick="event.stopPropagation(); openModal('month')">
             Choose Monthly <span class="btn-arrow">↗</span>
           </button>
-          <div class="plan-card-note featured">Save R$ 2,001 vs. four Weekly plans.</div>
+          <div class="plan-card-note featured" id="monthNoteText">Save R$ 2,001 vs. four Weekly plans.</div>
         </div>
       </div>
     </div>
@@ -386,7 +457,13 @@
         <div class="modal-plan-price" id="modalPlanPrice">R$ 1,500</div>
       </div>
 
-      <div class="modal-steps">
+      <div class="modal-pay-tabs">
+        <button class="modal-pay-tab active" id="modalTabRoblox" onclick="setPaymentMethod('roblox')">Roblox (Robux)</button>
+        <button class="modal-pay-tab" id="modalTabWhop" onclick="setPaymentMethod('whop')">Whop (Card / Apple Pay)</button>
+      </div>
+
+      <!-- Roblox Flow -->
+      <div class="modal-steps" id="robloxSteps">
         <div class="modal-step" id="mStep1">
           <div class="modal-step-header">
             <div class="modal-step-num" id="mStep1Num">1</div>
@@ -428,6 +505,28 @@
         </div>
       </div>
 
+      <!-- Whop Flow -->
+      <div class="modal-steps" id="whopSteps" style="display:none;">
+        <div class="modal-step">
+          <div class="modal-step-header">
+            <div class="modal-step-num">1</div>
+            <div class="modal-step-title">Complete Checkout on Whop</div>
+          </div>
+          <div class="modal-step-desc">Pay securely via Card, Apple Pay, Google Pay, or Crypto</div>
+          <a id="wCheckoutLink" href="#" class="modal-step-btn" target="_blank">Checkout on Whop →</a>
+        </div>
+
+        <div class="modal-step">
+          <div class="modal-step-header">
+            <div class="modal-step-num">2</div>
+            <div class="modal-step-title">Claim Your License Key</div>
+          </div>
+          <div class="modal-step-desc">Enter the email address you used at Whop checkout</div>
+          <input type="email" class="modal-step-input" id="wEmail" placeholder="you@example.com" oninput="document.getElementById('wStatus').textContent=''; document.getElementById('wStatus').className='modal-step-status'; mCheckContinue()">
+          <div class="modal-step-status" id="wStatus"></div>
+        </div>
+      </div>
+
       <div class="modal-footer">
         <button class="modal-continue" id="mContinueBtn" disabled onclick="mComplete()">→ CONTINUE</button>
       </div>
@@ -436,29 +535,97 @@
 
   <script>
     const plans = {
-      week: { name: 'Sky Weekly (7 Days)', price: 'R$ 1,500', gamepassId: '1890222051', gamepassUrl: 'https://www.roblox.com/game-pass/1890222051/Basic' },
-      month: { name: 'Sky Monthly (30 Days)', price: 'R$ 3,999', gamepassId: '1893671635', gamepassUrl: 'https://www.roblox.com/game-pass/1893671635/Premium' },
-      basic: { name: 'Sky Weekly (7 Days)', price: 'R$ 1,500', gamepassId: '1890222051', gamepassUrl: 'https://www.roblox.com/game-pass/1890222051/Basic' },
-      premium: { name: 'Sky Monthly (30 Days)', price: 'R$ 3,999', gamepassId: '1893671635', gamepassUrl: 'https://www.roblox.com/game-pass/1893671635/Premium' }
+      week: {
+        name: 'Sky Weekly (7 Days)',
+        price: 'R$ 1,500',
+        whopPrice: '$3.99',
+        whopUrl: 'https://whop.com/checkout/plan_3gf8ABtt6PqeJ',
+        gamepassId: '1890222051',
+        gamepassUrl: 'https://www.roblox.com/game-pass/1890222051/Basic'
+      },
+      month: {
+        name: 'Sky Monthly (30 Days)',
+        price: 'R$ 3,999',
+        whopPrice: '$12.99',
+        whopUrl: 'https://whop.com/checkout/plan_CWqkCuyVJPmoe',
+        gamepassId: '1893671635',
+        gamepassUrl: 'https://www.roblox.com/game-pass/1893671635/Premium'
+      },
+      basic: {
+        name: 'Sky Weekly (7 Days)',
+        price: 'R$ 1,500',
+        whopPrice: '$3.99',
+        whopUrl: 'https://whop.com/checkout/plan_3gf8ABtt6PqeJ',
+        gamepassId: '1890222051',
+        gamepassUrl: 'https://www.roblox.com/game-pass/1890222051/Basic'
+      },
+      premium: {
+        name: 'Sky Monthly (30 Days)',
+        price: 'R$ 3,999',
+        whopPrice: '$12.99',
+        whopUrl: 'https://whop.com/checkout/plan_CWqkCuyVJPmoe',
+        gamepassId: '1893671635',
+        gamepassUrl: 'https://www.roblox.com/game-pass/1893671635/Premium'
+      }
     };
     let mCurrentPlan = 'week';
+    let mPayMethod = 'roblox';
     let mUserId = null;
     let mStep1Done = false;
     let mStep3Done = false;
+
+    function setPaymentMethod(method) {
+      mPayMethod = method === 'whop' ? 'whop' : 'roblox';
+      const isWhop = mPayMethod === 'whop';
+
+      document.getElementById('payTabRoblox').classList.toggle('active', !isWhop);
+      document.getElementById('payTabWhop').classList.toggle('active', isWhop);
+      document.getElementById('modalTabRoblox').classList.toggle('active', !isWhop);
+      document.getElementById('modalTabWhop').classList.toggle('active', isWhop);
+
+      if (isWhop) {
+        document.getElementById('weekPriceHtml').innerHTML = '<span class="currency-sym">$</span>3.99 <span class="price-cycle">/ 7 days</span>';
+        document.getElementById('weekRateText').textContent = 'About $0.57 per day';
+        document.getElementById('monthPriceHtml').innerHTML = '<span class="currency-sym">$</span>12.99 <span class="price-cycle">/ 30 days</span>';
+        document.getElementById('monthRateText').textContent = 'About $0.43 per day';
+        document.getElementById('monthBadgeText').textContent = 'Best value, save 19%';
+        document.getElementById('monthNoteText').textContent = 'Save $2.97 vs. four Weekly plans.';
+      } else {
+        document.getElementById('weekPriceHtml').innerHTML = '<span class="currency-sym">R$</span>1,500 <span class="price-cycle">/ 7 days</span>';
+        document.getElementById('weekRateText').textContent = 'About R$ 214 per day';
+        document.getElementById('monthPriceHtml').innerHTML = '<span class="currency-sym">R$</span>3,999 <span class="price-cycle">/ 30 days</span>';
+        document.getElementById('monthRateText').textContent = 'About R$ 133 per day';
+        document.getElementById('monthBadgeText').textContent = 'Best value, save 33%';
+        document.getElementById('monthNoteText').textContent = 'Save R$ 2,001 vs. four Weekly plans.';
+      }
+
+      document.getElementById('robloxSteps').style.display = isWhop ? 'none' : '';
+      document.getElementById('whopSteps').style.display = isWhop ? '' : 'none';
+
+      const p = plans[mCurrentPlan];
+      if (p) {
+        document.getElementById('modalPlanPrice').textContent = isWhop ? p.whopPrice : p.price;
+        document.getElementById('wCheckoutLink').href = p.whopUrl;
+      }
+
+      mCheckContinue();
+    }
 
     function openModal(plan) {
       mCurrentPlan = plan;
       const p = plans[plan];
       document.getElementById('modalTitle').textContent = 'Purchase ' + p.name;
       document.getElementById('modalPlanName').textContent = p.name;
-      document.getElementById('modalPlanPrice').textContent = p.price;
+      document.getElementById('modalPlanPrice').textContent = mPayMethod === 'whop' ? p.whopPrice : p.price;
       const periodEl = document.getElementById('modalPlanPeriod');
-      if (periodEl) periodEl.textContent = (mCurrentPlan === 'week' ? '7 days access' : '30 days access');
+      if (periodEl) periodEl.textContent = (mCurrentPlan === 'week' || mCurrentPlan === 'basic' ? '7 days access' : '30 days access');
       document.getElementById('mGamepassLink').href = p.gamepassUrl;
+      document.getElementById('wCheckoutLink').href = p.whopUrl;
 
       mUserId = null; mStep1Done = false; mStep3Done = false;
       document.getElementById('mRobloxUser').value = '';
       document.getElementById('mEmail').value = '';
+      document.getElementById('wEmail').value = '';
       document.getElementById('mStep1Num').textContent = '1';
       document.getElementById('mStep1Num').className = 'modal-step-num';
       document.getElementById('mStep2Num').textContent = '2';
@@ -473,18 +640,21 @@
       document.getElementById('mStep3Status').className = 'modal-step-status';
       document.getElementById('mStep4Status').textContent = '';
       document.getElementById('mStep4Status').className = 'modal-step-status';
+      document.getElementById('wStatus').textContent = '';
+      document.getElementById('wStatus').className = 'modal-step-status';
       document.getElementById('mStep1Btn').textContent = 'Verify';
       document.getElementById('mStep1Btn').disabled = false;
       document.getElementById('mStep3Btn').textContent = 'Verify Purchase';
       document.getElementById('mStep3Btn').disabled = false;
       document.getElementById('mContinueBtn').disabled = true;
-      document.getElementById('mContinueBtn').textContent = '→ CONTINUE';
+      document.getElementById('mContinueBtn').textContent = mPayMethod === 'whop' ? '→ VERIFY & CLAIM KEY' : '→ CONTINUE';
       ['mStep2','mStep3','mStep4'].forEach(id => {
         document.getElementById(id).className = 'modal-step locked';
       });
 
       document.getElementById('modalOverlay').classList.add('show');
       document.body.style.overflow = 'hidden';
+      mCheckContinue();
     }
 
     function closeModal() {
@@ -561,11 +731,60 @@
     }
 
     function mCheckContinue() {
-      const email = document.getElementById('mEmail').value.trim();
-      document.getElementById('mContinueBtn').disabled = !(mStep1Done && mStep3Done && email.includes('@'));
+      const btn = document.getElementById('mContinueBtn');
+      if (mPayMethod === 'whop') {
+        const wEmail = document.getElementById('wEmail').value.trim();
+        btn.textContent = '→ VERIFY & CLAIM KEY';
+        btn.disabled = !wEmail.includes('@');
+      } else {
+        const email = document.getElementById('mEmail').value.trim();
+        btn.textContent = '→ CONTINUE';
+        btn.disabled = !(mStep1Done && mStep3Done && email.includes('@'));
+      }
     }
 
     async function mComplete() {
+      if (mPayMethod === 'whop') {
+        const email = document.getElementById('wEmail').value.trim();
+        if (!email || !email.includes('@')) return;
+
+        const btn = document.getElementById('mContinueBtn');
+        const status = document.getElementById('wStatus');
+        btn.disabled = true; btn.textContent = 'Verifying Whop purchase...';
+        status.textContent = ''; status.className = 'modal-step-status loading';
+
+        try {
+          const res = await fetch('/api/whop-verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, plan: mCurrentPlan })
+          });
+          const data = await res.json();
+
+          if (res.ok && data.licenseKey) {
+            localStorage.setItem('sky_license', data.licenseKey);
+            if (data.sessionToken) {
+              localStorage.setItem('sky_token', data.sessionToken);
+              localStorage.setItem('sky_user', email.split('@')[0]);
+            }
+            localStorage.setItem('sky_plan', mCurrentPlan);
+            localStorage.setItem('sky_email', email);
+            window.location.href = 'dashboard.html';
+          } else {
+            status.textContent = '✕ ' + (data.error || 'Verification failed');
+            status.className = 'modal-step-status error';
+            btn.textContent = '→ VERIFY & CLAIM KEY';
+            btn.disabled = false;
+          }
+        } catch (e) {
+          status.textContent = '✕ Error verifying purchase';
+          status.className = 'modal-step-status error';
+          btn.textContent = '→ VERIFY & CLAIM KEY';
+          btn.disabled = false;
+        }
+        return;
+      }
+
       const email = document.getElementById('mEmail').value.trim();
       if (!email || !mStep1Done || !mStep3Done) return;
 
