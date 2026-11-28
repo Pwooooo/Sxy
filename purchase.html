@@ -72,7 +72,7 @@
     .pay-tab {
       background: transparent;
       color: rgba(255, 255, 255, 0.55);
-      border: 1px solid transparent;
+      border: none;
       border-radius: 8px;
       padding: 8px 20px;
       font-size: 13px;
@@ -85,10 +85,8 @@
       color: #ffffff;
     }
     .pay-tab.active {
-      background: rgba(58, 76, 110, 0.34);
+      background: rgba(75, 100, 145, 0.18);
       color: #ffffff;
-      border-color: rgba(140, 170, 225, 0.28);
-      box-shadow: 0 2px 14px rgba(30, 45, 75, 0.35);
     }
     .modal-pay-tabs {
       display: flex;
@@ -99,9 +97,9 @@
       flex: 1;
       height: 36px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: none;
       background: rgba(255, 255, 255, 0.04);
-      color: rgba(255, 255, 255, 0.65);
+      color: rgba(255, 255, 255, 0.6);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -110,12 +108,11 @@
     }
     .modal-pay-tab:hover {
       color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.08);
     }
     .modal-pay-tab.active {
-      background: rgba(58, 76, 110, 0.34);
+      background: rgba(75, 100, 145, 0.18);
       color: #ffffff;
-      border-color: rgba(140, 170, 225, 0.28);
     }
 
     .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
