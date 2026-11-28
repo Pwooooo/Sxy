@@ -498,7 +498,7 @@
             <div class="modal-step-title">Enter Your Email</div>
           </div>
           <div class="modal-step-desc">We'll send your license key here</div>
-          <input type="email" class="modal-step-input" id="mEmail" placeholder="you@example.com" oninput="document.getElementById('mStep4Status').textContent=''; document.getElementById('mStep4Status').className='modal-step-status'; mCheckContinue()">
+          <input type="email" class="modal-step-input" id="mEmail" placeholder="you@example.com" oninput="document.getElementById('mStep4Status').textContent=''; document.getElementById('mStep4Status').className='modal-step-status'; mCheckContinue()" onchange="mCheckContinue()">
           <div class="modal-step-status" id="mStep4Status"></div>
         </div>
       </div>
@@ -520,7 +520,7 @@
             <div class="modal-step-title">Claim Your License Key</div>
           </div>
           <div class="modal-step-desc">Enter the email address you used at Whop checkout</div>
-          <input type="email" class="modal-step-input" id="wEmail" placeholder="you@example.com" oninput="document.getElementById('wStatus').textContent=''; document.getElementById('wStatus').className='modal-step-status'; mCheckContinue()">
+          <input type="email" class="modal-step-input" id="wEmail" placeholder="you@example.com" oninput="document.getElementById('wStatus').textContent=''; document.getElementById('wStatus').className='modal-step-status'; mCheckContinue()" onchange="mCheckContinue()">
           <div class="modal-step-status" id="wStatus"></div>
         </div>
       </div>
@@ -849,7 +849,8 @@
           headers,
           body: JSON.stringify(body)
         });
-        const data = await res.json();
+        let data = {};
+        try { data = await res.json(); } catch {}
 
         if (res.ok && data.licenseKey) {
           localStorage.setItem('sky_license', data.licenseKey);
@@ -863,12 +864,15 @@
           showSuccessCode(data.licenseKey);
         } else {
           const status = document.getElementById('mStep4Status');
-          status.textContent = '✕ ' + (data.error || 'Purchase failed');
+          status.textContent = '✕ ' + (data.error || 'Purchase failed (' + res.status + ')');
           status.className = 'modal-step-status error';
           btn.textContent = '→ CONTINUE';
           btn.disabled = false;
         }
       } catch (e) {
+        const status = document.getElementById('mStep4Status');
+        status.textContent = '✕ Error completing purchase';
+        status.className = 'modal-step-status error';
         btn.textContent = '→ CONTINUE';
         btn.disabled = false;
       }

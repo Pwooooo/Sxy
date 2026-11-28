@@ -20,13 +20,19 @@ const PLAN_MAP = {
 const VALID_MEMBERSHIP_STATUSES = new Set(['active', 'completed', 'trialing']);
 
 async function redisCommand(...args) {
-  const res = await fetch(REDIS_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args),
-  });
-  const data = await res.json();
-  return data.result;
+  if (!REDIS_URL || !REDIS_TOKEN) return null;
+  try {
+    const res = await fetch(REDIS_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.result;
+  } catch {
+    return null;
+  }
 }
 
 async function sendEmail(to, subject, html) {

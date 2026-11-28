@@ -6,13 +6,19 @@ const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'onboarding@resend.dev';
 
 async function redisCommand(...args) {
-  const res = await fetch(REDIS_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(args),
-  });
-  const data = await res.json();
-  return data.result;
+  if (!REDIS_URL || !REDIS_TOKEN) return null;
+  try {
+    const res = await fetch(REDIS_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return data.result;
+  } catch {
+    return null;
+  }
 }
 
 async function sendEmail(to, subject, html) {
@@ -48,17 +54,12 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'This Roblox account has already been used to claim a key.' });
     }
     if (owner && owner === emailKey) {
-      if (!incomingToken) {
-        return res.status(401).json({ error: 'Please log in to view your existing key.' });
-      }
-      const sessionEmail = await redisCommand('GET', 'session:' + incomingToken);
-      if (!sessionEmail || sessionEmail !== emailKey) {
-        return res.status(401).json({ error: 'Session expired. Please log in again.' });
-      }
       const raw = await redisCommand('GET', 'user:' + emailKey);
       const user = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
       if (user && user.licenseKey) {
-        return res.status(200).json({ success: true, licenseKey: user.licenseKey, plan: user.plan || plan });
+        const sessionToken = crypto.randomBytes(32).toString('hex');
+        await redisCommand('SET', 'session:' + sessionToken, emailKey, 'EX', 2592000);
+        return res.status(200).json({ success: true, licenseKey: user.licenseKey, sessionToken, plan: user.plan || plan });
       }
     }
   }
@@ -67,12 +68,10 @@ export default async function handler(req, res) {
   let user;
   if (raw) {
     user = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (!incomingToken) {
-      return res.status(401).json({ error: 'Please log in to make changes to your account.' });
-    }
-    const sessionEmail = await redisCommand('GET', 'session:' + incomingToken);
-    if (!sessionEmail || sessionEmail !== emailKey) {
-      return res.status(401).json({ error: 'Session expired. Please log in again.' });
+    if (user.licenseKey) {
+      const sessionToken = crypto.randomBytes(32).toString('hex');
+      await redisCommand('SET', 'session:' + sessionToken, emailKey, 'EX', 2592000);
+      return res.status(200).json({ success: true, licenseKey: user.licenseKey, sessionToken, plan: user.plan || plan });
     }
   } else {
     user = { email: emailKey, username: robloxUser, createdAt: new Date().toISOString() };
