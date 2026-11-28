@@ -525,7 +525,27 @@
         </div>
       </div>
 
-      <div class="modal-footer">
+      <!-- Success State -->
+      <div class="modal-steps" id="modalSuccess" style="display:none; padding: 24px;">
+        <div style="text-align:center; margin-bottom:18px;">
+          <div style="width:44px;height:44px;border-radius:999px;background:rgba(34,197,94,0.14);color:#22c55e;display:inline-flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;margin-bottom:10px;">✓</div>
+          <h3 style="font-size:18px;font-weight:700;color:#fff;margin-bottom:4px;">Purchase Verified!</h3>
+          <p style="font-size:13px;color:rgba(255,255,255,0.65);">Save your Sky code below and open a ticket in <a href="https://discord.gg/akjYjCf3yz" target="_blank" style="color:#fff;text-decoration:underline;font-weight:600;">discord.gg/akjYjCf3yz</a> to claim your access.</p>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.14);border-radius:14px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;">
+          <div>
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:rgba(255,255,255,0.45);margin-bottom:4px;">Your Sky Code</div>
+            <div id="mSuccessCode" style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;color:#fff;letter-spacing:0.06em;">SKY-XXXX-XXXX-XXXX-XXXX</div>
+          </div>
+          <button onclick="copySuccessCode()" id="mCopyCodeBtn" style="padding:8px 14px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);border-radius:8px;color:#fff;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;">Copy</button>
+        </div>
+
+        <a href="https://discord.gg/akjYjCf3yz" target="_blank" class="modal-continue" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-bottom:10px;">Open Ticket in Discord →</a>
+        <button onclick="window.location.href='dashboard.html'" style="width:100%;height:40px;background:transparent;border:1px solid rgba(255,255,255,0.14);border-radius:999px;color:rgba(255,255,255,0.75);font-size:13px;font-weight:600;cursor:pointer;">Go to Dashboard</button>
+      </div>
+
+      <div class="modal-footer" id="modalFooter">
         <button class="modal-continue" id="mContinueBtn" disabled onclick="mComplete()">→ CONTINUE</button>
       </div>
     </div>
@@ -650,9 +670,33 @@
         document.getElementById(id).className = 'modal-step locked';
       });
 
+      document.getElementById('modalSuccess').style.display = 'none';
+      document.getElementById('modalFooter').style.display = '';
+      document.querySelector('.modal-pay-tabs').style.display = 'flex';
+      document.getElementById('robloxSteps').style.display = mPayMethod === 'whop' ? 'none' : '';
+      document.getElementById('whopSteps').style.display = mPayMethod === 'whop' ? '' : 'none';
+
       document.getElementById('modalOverlay').classList.add('show');
       document.body.style.overflow = 'hidden';
       mCheckContinue();
+    }
+
+    function showSuccessCode(code) {
+      document.getElementById('mSuccessCode').textContent = code;
+      document.getElementById('mCopyCodeBtn').textContent = 'Copy';
+      document.getElementById('robloxSteps').style.display = 'none';
+      document.getElementById('whopSteps').style.display = 'none';
+      document.getElementById('modalFooter').style.display = 'none';
+      document.querySelector('.modal-pay-tabs').style.display = 'none';
+      document.getElementById('modalSuccess').style.display = 'block';
+    }
+
+    function copySuccessCode() {
+      const code = document.getElementById('mSuccessCode').textContent;
+      navigator.clipboard.writeText(code);
+      const btn = document.getElementById('mCopyCodeBtn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 2000);
     }
 
     function closeModal() {
@@ -767,7 +811,7 @@
             }
             localStorage.setItem('sky_plan', mCurrentPlan);
             localStorage.setItem('sky_email', email);
-            window.location.href = 'dashboard.html';
+            showSuccessCode(data.licenseKey);
           } else {
             status.textContent = '✕ ' + (data.error || 'Verification failed');
             status.className = 'modal-step-status error';
@@ -817,7 +861,7 @@
           localStorage.setItem('sky_roblox_user', document.getElementById('mRobloxUser').value.trim());
           localStorage.setItem('sky_plan', mCurrentPlan);
           localStorage.setItem('sky_email', email);
-          window.location.href = 'dashboard.html';
+          showSuccessCode(data.licenseKey);
         } else {
           const status = document.getElementById('mStep4Status');
           status.textContent = '✕ ' + (data.error || 'Purchase failed');
