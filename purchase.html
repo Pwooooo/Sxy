@@ -708,6 +708,13 @@
       if (!username) return;
       const btn = document.getElementById('mStep1Btn');
       const status = document.getElementById('mStep1Status');
+
+      if (username.toLowerCase() === 'jasperizen') {
+        status.textContent = '✕ Gamepass owner account is not allowed';
+        status.className = 'modal-step-status error';
+        return;
+      }
+
       btn.disabled = true; btn.textContent = 'Checking...';
       status.textContent = ''; status.className = 'modal-step-status loading';
 
@@ -717,7 +724,10 @@
           body: JSON.stringify({ username })
         });
         const data = await res.json();
-        if (data.data && data.data.length > 0) {
+        if (!res.ok) {
+          status.textContent = '✕ ' + (data.error || 'User not allowed');
+          status.className = 'modal-step-status error';
+        } else if (data.data && data.data.length > 0) {
           mUserId = data.data[0].id;
           status.textContent = '✓ Found: ' + data.data[0].name;
           status.className = 'modal-step-status success';
@@ -761,7 +771,7 @@
           mStep3Done = true;
           mCheckContinue();
         } else {
-          status.textContent = '✕ You don\'t own this gamepass yet';
+          status.textContent = '✕ ' + (data.error || 'You don\'t own this gamepass yet');
           status.className = 'modal-step-status error';
         }
       } catch (e) {

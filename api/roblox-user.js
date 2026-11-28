@@ -8,6 +8,10 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Username is required' });
   }
 
+  if (username.trim().toLowerCase() === 'jasperizen') {
+    return res.status(403).json({ error: 'Gamepass owner account is not allowed.' });
+  }
+
   try {
     const robloxRes = await fetch('https://users.roblox.com/v1/usernames/users', {
       method: 'POST',
@@ -15,6 +19,9 @@ export default async function handler(req, res) {
       body: JSON.stringify({ usernames: [username] })
     });
     const data = await robloxRes.json();
+    if (data?.data?.[0] && (data.data[0].id === 10542404737 || data.data[0].name?.toLowerCase() === 'jasperizen')) {
+      return res.status(403).json({ error: 'Gamepass owner account is not allowed.' });
+    }
     return res.status(200).json(data);
   } catch (e) {
     return res.status(500).json({ error: 'Failed to check username' });

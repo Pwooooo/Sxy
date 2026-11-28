@@ -67,6 +67,9 @@ function extractEmail(record) {
 }
 
 async function findWhopPurchase(emailKey, targetPlanId) {
+  const usedList = await redisCommand('SMEMBERS', 'whop-used-set');
+  const usedSet = new Set(Array.isArray(usedList) ? usedList.map(String) : []);
+
   const membershipsRes = await fetchWhopJson(
     `https://api.whop.com/api/v1/memberships?account_id=${WHOP_ACCOUNT_ID}&limit=100`
   );
@@ -76,7 +79,8 @@ async function findWhopPurchase(emailKey, targetPlanId) {
     const emailMatch = extractEmail(m) === emailKey;
     const planMatch = !targetPlanId || m.plan?.id === targetPlanId;
     const statusMatch = VALID_MEMBERSHIP_STATUSES.has(m.status) || m.valid === true;
-    return emailMatch && planMatch && statusMatch;
+    const notUsed = !usedSet.has(String(m.id));
+    return emailMatch && planMatch && statusMatch && notUsed;
   });
 
   if (matchedMembership) {
@@ -92,7 +96,8 @@ async function findWhopPurchase(emailKey, targetPlanId) {
     const emailMatch = extractEmail(p) === emailKey;
     const planMatch = !targetPlanId || p.plan?.id === targetPlanId;
     const statusMatch = p.status === 'paid' || p.substatus === 'succeeded';
-    return emailMatch && planMatch && statusMatch;
+    const notUsed = !usedSet.has(String(p.id));
+    return emailMatch && planMatch && statusMatch && notUsed;
   });
 
   if (matchedPayment) {
@@ -120,33 +125,14 @@ export default async function handler(req, res) {
     const purchase = await findWhopPurchase(emailKey, targetPlanId);
     if (!purchase) {
       return res.status(404).json({
-        error: 'No completed Whop purchase found for this email and plan yet. Complete checkout first, then try again.',
+        error: 'No unclaimed Whop purchase found for this email and plan. Complete checkout first, then try again.',
       });
     }
 
     const whopClaimId = String(purchase.id);
     const alreadyUsed = await redisCommand('SISMEMBER', 'whop-used-set', whopClaimId);
     if (alreadyUsed) {
-      const owner = await redisCommand('GET', 'whop-used:' + whopClaimId);
-      if (owner && owner !== emailKey) {
-        return res.status(400).json({ error: 'This Whop purchase has already been claimed.' });
-      }
-      const rawExisting = await redisCommand('GET', 'user:' + emailKey);
-      const existingUser = rawExisting
-        ? typeof rawExisting === 'string'
-          ? JSON.parse(rawExisting)
-          : rawExisting
-        : null;
-      if (existingUser?.licenseKey) {
-        const sessionToken = crypto.randomBytes(32).toString('hex');
-        await redisCommand('SET', 'session:' + sessionToken, emailKey, 'EX', 2592000);
-        return res.status(200).json({
-          success: true,
-          licenseKey: existingUser.licenseKey,
-          sessionToken,
-          plan: existingUser.plan || plan,
-        });
-      }
+      return res.status(400).json({ error: 'This Whop purchase has already been used to claim a key.' });
     }
 
     const raw = await redisCommand('GET', 'user:' + emailKey);

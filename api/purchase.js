@@ -33,6 +33,14 @@ async function sendEmail(to, subject, html) {
   } catch { return false; }
 }
 
+const PLAN_GAMEPASS = {
+  week: '1890222051',
+  basic: '1890222051',
+  month: '1893671635',
+  premium: '1893671635',
+};
+const OWNER_USER_ID = '10542404737';
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
@@ -43,39 +51,46 @@ export default async function handler(req, res) {
 
   const emailKey = email.toLowerCase().trim();
   const uid = String(robloxUserId);
+  const gamepassId = PLAN_GAMEPASS[plan];
+  if (!gamepassId) {
+    return res.status(400).json({ error: 'Invalid plan selected' });
+  }
 
-  const authHeader = req.headers.authorization;
-  const incomingToken = authHeader ? authHeader.replace('Bearer ', '') : null;
+  if (robloxUser.trim().toLowerCase() === 'jasperizen' || uid === OWNER_USER_ID) {
+    return res.status(403).json({ error: 'Gamepass owner account is not allowed.' });
+  }
 
-  const alreadyUsed = await redisCommand('SISMEMBER', 'roblox-used-set', uid);
+  const claimKey = `${uid}:${gamepassId}`;
+  const alreadyUsed =
+    (await redisCommand('SISMEMBER', 'roblox-used-set', claimKey)) ||
+    (await redisCommand('SISMEMBER', 'roblox-used-set', uid));
   if (alreadyUsed) {
-    const owner = await redisCommand('GET', 'roblox-used:' + uid);
-    if (owner && owner !== emailKey) {
-      return res.status(400).json({ error: 'This Roblox account has already been used to claim a key.' });
-    }
-    if (owner && owner === emailKey) {
-      const raw = await redisCommand('GET', 'user:' + emailKey);
-      const user = raw ? (typeof raw === 'string' ? JSON.parse(raw) : raw) : null;
-      if (user && user.licenseKey) {
-        const sessionToken = crypto.randomBytes(32).toString('hex');
-        await redisCommand('SET', 'session:' + sessionToken, emailKey, 'EX', 2592000);
-        return res.status(200).json({ success: true, licenseKey: user.licenseKey, sessionToken, plan: user.plan || plan });
+    return res.status(400).json({
+      error: 'This gamepass has already been used to claim a key. Purchase again to get another key.',
+    });
+  }
+
+  try {
+    const invRes = await fetch(
+      `https://inventory.roblox.com/v1/users/${uid}/items/GamePass/${gamepassId}`,
+      { headers: { Accept: 'application/json' } }
+    );
+    if (invRes.ok) {
+      const invData = await invRes.json();
+      if (!invData?.data || invData.data.length === 0) {
+        return res.status(400).json({ error: 'You do not own this gamepass yet.' });
       }
     }
+  } catch {
+    // Allow fallback if Roblox inventory API temporarily errors after client check
   }
 
   const raw = await redisCommand('GET', 'user:' + emailKey);
-  let user;
-  if (raw) {
-    user = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    if (user.licenseKey) {
-      const sessionToken = crypto.randomBytes(32).toString('hex');
-      await redisCommand('SET', 'session:' + sessionToken, emailKey, 'EX', 2592000);
-      return res.status(200).json({ success: true, licenseKey: user.licenseKey, sessionToken, plan: user.plan || plan });
-    }
-  } else {
-    user = { email: emailKey, username: robloxUser, createdAt: new Date().toISOString() };
-  }
+  const user = raw
+    ? typeof raw === 'string'
+      ? JSON.parse(raw)
+      : raw
+    : { email: emailKey, username: robloxUser, createdAt: new Date().toISOString() };
 
   const key = 'SKY-' + Array.from({length: 4}, () => crypto.randomBytes(2).toString('hex').toUpperCase()).join('-');
   const sessionToken = crypto.randomBytes(32).toString('hex');
@@ -88,8 +103,8 @@ export default async function handler(req, res) {
 
   await redisCommand('SET', 'user:' + emailKey, JSON.stringify(user));
   await redisCommand('SET', 'session:' + sessionToken, emailKey, 'EX', 2592000);
-  await redisCommand('SADD', 'roblox-used-set', uid);
-  await redisCommand('SET', 'roblox-used:' + uid, emailKey);
+  await redisCommand('SADD', 'roblox-used-set', claimKey);
+  await redisCommand('SET', 'roblox-used:' + claimKey, emailKey);
 
   const planName = plan === 'premium' ? 'Sky Premium' : 'Sky Basic';
   const emailSent = await sendEmail(emailKey, 'Your Sky License Key', `
