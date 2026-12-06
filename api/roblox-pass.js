@@ -1,6 +1,6 @@
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
-const OWNER_USER_ID = '10542404737';
+const BLOCKED_OWNER_IDS = new Set(['10542404737', '12010858561']);
 
 async function redisCommand(...args) {
   if (!REDIS_URL || !REDIS_TOKEN) return null;
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   if (!userId || !gamepassId) return res.status(400).json({ error: 'userId and gamepassId required' });
 
   const uid = String(userId);
-  if (uid === OWNER_USER_ID) {
+  if (BLOCKED_OWNER_IDS.has(uid)) {
     return res.status(403).json({ owned: false, error: 'Gamepass owner account is not allowed.' });
   }
 

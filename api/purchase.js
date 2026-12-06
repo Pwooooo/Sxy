@@ -39,7 +39,8 @@ const PLAN_GAMEPASS = {
   month: '2111013098',
   premium: '2111013098',
 };
-const OWNER_USER_ID = '10542404737';
+const BLOCKED_OWNER_NAMES = new Set(['jasperizen', 'flawedbysky']);
+const BLOCKED_OWNER_IDS = new Set(['10542404737', '12010858561']);
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
@@ -56,7 +57,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Invalid plan selected' });
   }
 
-  if (robloxUser.trim().toLowerCase() === 'jasperizen' || uid === OWNER_USER_ID) {
+  if (BLOCKED_OWNER_NAMES.has(robloxUser.trim().toLowerCase()) || BLOCKED_OWNER_IDS.has(uid)) {
     return res.status(403).json({ error: 'Gamepass owner account is not allowed.' });
   }
 
