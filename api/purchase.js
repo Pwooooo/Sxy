@@ -34,10 +34,10 @@ async function sendEmail(to, subject, html) {
 }
 
 const PLAN_GAMEPASS = {
-  week: '1890222051',
-  basic: '1890222051',
-  month: '1893671635',
-  premium: '1893671635',
+  week: '2108295086',
+  basic: '2108295086',
+  month: '2111013098',
+  premium: '2111013098',
 };
 const OWNER_USER_ID = '10542404737';
 
