@@ -351,9 +351,11 @@ canvas#waves {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  background: var(--bg-3, #181818) !important;
+  background: rgba(14, 17, 24, 0.85) !important;
   color: #ffffff !important;
-  border: 1px solid var(--border) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   cursor: pointer;
   white-space: nowrap;
   text-decoration: none;
@@ -363,8 +365,8 @@ canvas#waves {
 }
 
 .btn-outline:hover, .plan-btn-outline:hover {
-  background: #222222 !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(26, 31, 44, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
   color: #ffffff !important;
   transform: translateY(-1px);
 }
