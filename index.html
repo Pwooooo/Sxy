@@ -211,56 +211,6 @@
       justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 42px;
-    }
-
-    .hero-features {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      width: 100%;
-      max-width: 720px;
-    }
-
-    .hero-feature {
-      background: rgba(14, 17, 24, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 16px;
-      padding: 18px 20px;
-      text-align: left;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px rgba(0, 0, 0, 0.5);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .hero-feature:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.2);
-      background: rgba(20, 24, 34, 0.84);
-    }
-
-    .hero-feature-title {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .hero-feature-title svg {
-      width: 15px;
-      height: 15px;
-      color: rgba(255, 255, 255, 0.75);
-      flex-shrink: 0;
-    }
-
-    .hero-feature-desc {
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.55);
-      line-height: 1.45;
     }
 
     .footer {
@@ -273,7 +223,6 @@
 
     @media (max-width: 640px) {
       .nav { padding: 16px 20px; }
-      .hero-features { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -318,30 +267,6 @@
       <div class="hero-cta">
         <a id="heroBtn" href="purchase.html" class="btn btn-primary">Get Started →</a>
         <a href="purchase.html" class="btn btn-outline">See Pricing</a>
-      </div>
-
-      <div class="hero-features">
-        <div class="hero-feature">
-          <div class="hero-feature-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Instant Delivery
-          </div>
-          <div class="hero-feature-desc">Receive your SKY key immediately after Roblox or Card checkout.</div>
-        </div>
-        <div class="hero-feature">
-          <div class="hero-feature-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            Rock-Solid Stability
-          </div>
-          <div class="hero-feature-desc">Built from the ground up for clean, crash-free execution.</div>
-        </div>
-        <div class="hero-feature">
-          <div class="hero-feature-title">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Ticket Support
-          </div>
-          <div class="hero-feature-desc">Fast onboarding &amp; help anytime in our Discord server.</div>
-        </div>
       </div>
     </section>
 
